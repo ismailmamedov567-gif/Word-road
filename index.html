@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Road · Дорога слов</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f6f1e7;--surface:#fffdf8;--ink:#1d1b26;--muted:#5d5a68;--line:#d9d1c0;--accent:#c2410c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15141c;--surface:#1f1d28;--ink:#f1ece1;--muted:#a7a2b3;--line:#35323f;--accent:#ff8a4c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15141c;--surface:#1f1d28;--ink:#f1ece1;--muted:#a7a2b3;--line:#35323f;--accent:#ff8a4c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding:12px max(12px,env(safe-area-inset-left,0px)) 24px max(12px,env(safe-area-inset-right,0px))}
+.wrap{max-width:min(920px,100%);margin:0 auto}
+button,canvas{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1{font:700 1.6rem/1.1 Fraunces,Georgia,serif;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+.hud{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:14px}
+#obj{font-weight:600;flex:1}
+.stat{white-space:nowrap}
+.bar{width:80px;height:8px;border:1px solid var(--ink);border-radius:6px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:4px}
+#cf{height:100%;width:0;background:var(--accent);transition:width .4s}
+.stage{position:relative;width:min(100%,max(420px,calc((100vh - 230px)*1.538)));margin:0 auto}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated;border:3px solid var(--ink);border-radius:8px;background:#8fc7e8}
+#dlg{position:absolute;left:8px;right:8px;bottom:8px;background:var(--surface);border:2px solid var(--ink);border-radius:10px;padding:10px 12px}
+#nm{font-weight:600;color:var(--accent);font-size:13px;display:flex;justify-content:space-between}
+#en{font:600 1.1rem/1.3 Fraunces,Georgia,serif;margin-top:2px;min-height:1.3em}
+#ru{color:var(--muted);font-size:13px;min-height:1.3em}
+#ch button{display:block;width:100%;text-align:left;margin-top:6px;min-height:40px;padding:6px 10px;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;cursor:pointer}
+#ch button:hover,#ch button:focus-visible{border-color:var(--accent);outline:none}
+#ch button.ok{border-color:#2e9d4f}
+#ch button.bad{border-color:#d1342f;opacity:.55}
+#sp{background:none;border:0;cursor:pointer;font-size:16px;padding:0;color:inherit}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:30px}
+.w{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 10px;font-size:13px}
+.w.it{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.pad{display:flex;justify-content:space-between;align-items:center;margin-top:10px;user-select:none;touch-action:none}
+.dp{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px}
+.pad button{font-size:20px;border:2px solid var(--ink);border-radius:10px;background:var(--surface);color:var(--ink);touch-action:none}
+#A{width:78px;height:78px;border-radius:50%;font:700 22px Fraunces,serif;background:var(--accent);color:var(--bg)}
+@media(pointer:fine){.pad{display:none}}
+.help{color:var(--muted);font-size:13px;margin-top:8px}
+#end{position:absolute;inset:0;background:rgba(20,18,28,.93);color:#f1ece1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;border-radius:6px}
+#end h2{font:700 1.7rem Fraunces,Georgia,serif;margin:0 0 8px}
+#end button{margin-top:14px;padding:10px 18px;font:600 15px Inter,sans-serif;border:0;border-radius:8px;background:#ff8a4c;color:#1d1b26;cursor:pointer}
+#dict{position:absolute;inset:0;background:var(--surface);color:var(--ink);border-radius:6px;display:flex;flex-direction:column;overflow:hidden}
+.dh{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 10px;border-bottom:2px solid var(--ink)}
+#tabs button,#dx{font:inherit;font-size:13px;padding:4px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+#dl{overflow:auto;padding:8px 12px 12px;flex:1;font-size:14px}
+.e{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.e span:last-child{color:var(--muted);text-align:right}
+.e div{color:var(--muted);font-size:13px;margin-top:2px}
+.ch{font:600 13px Fraunces,Georgia,serif;color:var(--accent);margin:10px 0 2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Word Road · Дорога слов</h1>
+<p class="sub" id="sub"></p>
+<div class="hud"><div id="obj"></div><div class="stat">📜 <span id="n">0</span>/5 · Уверенность<span class="bar"><div id="cf"></div></span></div><button id="bk" aria-label="Словарь (B)" style="font:600 13px Inter,sans-serif;padding:6px 10px;border:2px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer">📖 Словарь</button></div>
+<div class="stage">
+<canvas id="c"></canvas>
+<div id="fh" hidden style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(31,29,40,.92);color:#fff;padding:4px 12px;border-radius:999px;font-size:13px;pointer-events:none;white-space:nowrap;z-index:3">Кликните по игре — и заработает клавиатура</div>
+<div id="dlg" hidden><div id="nm"><span id="who"></span><button id="sp" title="Произнести" aria-label="Произнести">🔊</button></div><div id="en"></div><div id="ru"></div><div id="ch"></div></div>
+<div id="end" hidden><h2>Конец первой книги</h2><p id="endt"></p><button onclick="location.reload()">Пройти заново</button></div>
+<div id="dict" hidden><div class="dh"><b>📖 Словарь</b><span id="tabs"><button data-t="w">Слова</button> <button data-t="g">Грамматика</button> <button data-t="p">Фразы</button></span><button id="dx" aria-label="Закрыть">✕</button></div><div id="dl"></div></div>
+</div>
+<div class="words" id="words"></div>
+<div class="pad">
+<div class="dp"><span></span><button data-d="u" aria-label="Вверх">▲</button><span></span><button data-d="l" aria-label="Влево">◀</button><span></span><button data-d="r" aria-label="Вправо">▶</button><span></span><button data-d="d" aria-label="Вниз">▼</button><span></span></div>
+<button id="A">A</button>
+</div>
+<p class="help">Сначала кликните по игре. Стрелки или WASD — идти · пробел или Enter — говорить и продолжать · цифры 1–3 — выбрать ответ. B — словарь. Бисквит ходит за вами.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const T=32,W=20,H=13,C=$('c'),X=C.getContext('2d');C.width=640;C.height=416;
+const D={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]},OP={u:'d',d:'u',l:'r',r:'l'},SOL='#HTwFLboKYXf';
+const NK="Ника",NR="Рассказчик",BS="🐈 Бисквит",SM="👨‍🍳 Сэм",CP="⚓ Капитан Марлоу",LN="🌸 Лена",FN="🚌 Мистер Финч",MG="📮 Мэгги",AR="🔦 Старый Артур",AI="📜 Аида (письмо)";
+const TW=[[110,310,"Порт-Уиллоу"],[300,205,"Эпплгейт"],[510,108,"Гулл-Пойнт"]];
+const PK={s:'#f2c9a0',h:'#d9731e',t:'#3b6fd1',b:'#35435f',bp:'#a0522d'};
+let M,crys,NPC,lv,LI=-1,ws=[],bag=[],Q,got=0,tot=0,conf=0,mist=0,gate=false,busy=false,ended=false,held=null,tm=0,q=[],cur=null,fin=null,ty=0,scene='map',mt=0,from=-1,tp=[9,9];
+let vOpen=0,tab='w';const book={w:[],g:[],p:[]},CHN=["Порт-Уиллоу","Эпплгейт","Гулл-Пойнт"];
+const P={x:9,y:8,tx:9,ty:8,p:0,d:'u',wk:0},CT={x:288,y:288,wk:0,mv:0,d:'r'};
+function L(w,en,ru){return{w,en,ru}}
+function Qn(w,en,ru,o){return{w,en,ru,o}}
+const LV=[
+{t:"Глава 1 · Порт-Уиллоу · утро",ex:"FERRY",st:[9,8],g:'#7fcf72',g2:'#66b85a',p:'#e3cf9c',p2:'#d3bd85',rf:'#c8573e',wc:'#4aa0e0',ti:'rgba(255,215,160,.10)',pc:'#fff',gl:1,sm:[[5,2],[14,2]],
+m:["#########SS#########","#..................#","#.HHHH..pp..HHHH...#","#.HHHH..pp..HHHH...#","#f......pp.L.....f.#","#..b....pp....b....#","#.pppppppppppppp...#","#.pppppppppppppp...#","#...T...pp....T....#","#DDDDDDDDDDDDDDDDDD#","wwwwYwwwwwwwwwYwwwww","wwwwwwwwwwwwwwwwwwww","wwwwwwwwwwwwwwwwwwww"],
+sg:[[2,2,4,"BAKERY"],[12,2,4,"HARBOUR"]],gm:{a:["Вежливая просьба: a + существительное, please","Hello! A loaf of bread, please. Приветствие + a/an (один из многих) + существительное + please. Глагол не нужен."],b:["Направление: to + место","To Applegate, please. Предлог to отвечает на вопрос «куда». Прощание — Goodbye (не Hello и не Sorry)."]},
+c:[[17,1,"Hello","привет","северо-восточный угол площади"],[1,5,"Please","пожалуйста","у левого края площади"],[17,7,"Thank you","спасибо","восточный край улицы"],[6,1,"Sorry","извините","на севере, за пекарней"],[3,9,"Goodbye","до свидания","на пристани, слева"]],
+n:{a:{x:3,y:4,n:SM,s:'#f2c9a0',h:'#6b4423',t:'#fff',b:'#555',ap:'#e8d6b0',c:'#fff'},b:{x:13,y:9,n:CP,s:'#e0b48a',h:'#cfcfcf',t:'#24408e',b:'#2b2f4a',c:'#24408e'}},
+i:[L(NR,"Words are bridges. Find my last page. — Aida","Ника нашла в бабушкином чемодане потёртый дневник. На последней странице — маяк и подпись: «Слова — мосты. Найди мою последнюю страницу. Аида»."),L(NR,"Port Willow. Morning.","Первая печать в дневнике — Порт-Уиллоу. Утро. За Никой увязался рыжий кот."),L(BS,"Meow!","Так написано на ошейнике. Бисквит станет её спутником.")],
+o:()=>has("Билет на паром")?"Билет у тебя! Иди к арке на севере":has("Хлеб")?"Отнеси хлеб капитану Марлоу на пристань (внизу справа)":"Найди Hello и Please, затем купи хлеб у Сэма (пекарня слева)",
+s:{a:()=>{if(Q.a)return[L(SM,"Enjoy the bread!","Приятного аппетита!")];const m=need(SM,["Hello","Please"]);if(m)return m;
+return[L(SM,"Good morning! Fresh bread today. What would you like?","Доброе утро! Свежий хлеб. Что желаете?"),Qn(NK,"(Закажи хлеб)","Как заказать вежливо?",[["Hello! A loaf of bread, please.",1,"Вежливый заказ."],["I am bread, please.",0,"Это «я — хлеб»!"],["Bread you give.",0,"Неверный порядок слов."]]),L(SM,"It’s on the house. Give it to Captain Marlow. He never eats breakfast!","Это за счёт заведения. Отнеси капитану Марлоу. Он никогда не завтракает!"),give("Хлеб"),done('a')]},
+b:()=>{if(Q.b)return[L(CP,"All aboard soon!","Скоро отплываем!")];if(!has("Хлеб"))return[L(CP,"No breakfast, no sailing. I’m hungry!","Без завтрака не поплыву. Я голоден! (Загляни в пекарню слева.)")];const m=need(CP,["Thank you","Goodbye"]);if(m)return m;
+return[L(CP,"Bread! Thank you, young lady. Where to?","Хлеб! Спасибо, юная леди. Куда?"),Qn(NK,"(Скажи, куда плыть)","Куда плыть?",[["To Applegate, please.",1,"To + место."],["From Applegate, I go.",0,"Не та конструкция."],["Applegate is me.",0,"Это «Эпплгейт — это я»."]]),L(CP,"Here is your ticket. Say goodbye to Port Willow!","Вот твой билет. Попрощайся с Порт-Уиллоу!"),Qn(NK,"(Попрощайся)","Как попрощаться?",[["Goodbye, Port Willow!",1,"Goodbye — «до свидания»."],["Hello, Port Willow!",0,"Hello — приветствие."],["Sorry, Port Willow!",0,"Sorry — «извини»."]]),take("Хлеб"),give("Билет на паром"),done('b')]}}},
+{t:"Глава 2 · Эпплгейт · полдень",ex:"BUS",st:[9,10],g:'#8fd070',g2:'#74b655',p:'#d9b27a',p2:'#c49a60',rf:'#3f8f9b',wc:'#4aa0e0',ti:'rgba(255,255,220,.04)',pc:'#ffc7d9',sm:[[8,2]],
+m:["#########SS#########","#..................#","#.KK..HHH..HHH..KK.#","#.KK..HHH..HHH..KK.#","#..L............L..#","#.......pp.........#","#.pppppppppppppp...#","#.pppppppppppppp...#","#.f.b...po.....b.f.#","#..T............T..#","#..................#","#.FFFF.......FFFF..#","####################"],
+sg:[[6,2,3,"FLOWERS"],[11,2,3,"BUS"]],gm:{a:["Вопрос о месте: Where is …?","Excuse me, where is the bus stop? Excuse me привлекает внимание, затем where + is + место. Направления: go straight, turn left, turn right."],b:["Покупка: One … to …, please","One ticket to Gull Point, please. Число + существительное + to + место + please. Числа: one, four."]},
+c:[[18,1,"Excuse me","извините (обращение)","северо-восточный угол"],[1,10,"Where","где","юго-запад, у забора"],[9,1,"Left","налево","у северных ворот"],[17,6,"Straight","прямо","восточный край"],[11,9,"Ticket","билет","у колодца"]],
+n:{a:{x:7,y:4,n:LN,s:'#f2c9a0',h:'#8b2e2e',t:'#e86a92',b:'#3a6e3a',ap:'#fff'},b:{x:12,y:4,n:FN,s:'#e0b48a',h:'#555',t:'#3f6e3f',b:'#333',c:'#3f6e3f'}},
+i:[L(NR,"Applegate. Midday.","Эпплгейт. Полдень. Яблоневый городок со второй печатью."),L(NK,"Granny’s next stop is Gull Point. But where is the bus?","Следующая остановка бабушки — Гулл-Пойнт. Но где тут автобус?")],
+o:()=>has("Билет на автобус")?"Билет у тебя! Иди к арке на севере":has("Карта")?"Найди Ticket и купи билет у мистера Финча (киоск справа)":"Найди Excuse me и Where, затем спроси дорогу у Лены (цветы)",
+s:{a:()=>{if(Q.a)return[L(LN,"Have a lovely day!","Хорошего дня!")];const m=need(LN,["Excuse me","Where"]);if(m)return m;
+return[L(LN,"Hello! Can I help you?","Здравствуйте! Вам помочь?"),Qn(NK,"(Спроси дорогу)","Как спросить, где остановка?",[["Excuse me, where is the bus stop?",1,"Excuse me — вежливое обращение."],["You, where bus stop?",0,"Грубо и неграмматично."],["Excuse me, I am bus stop.",0,"Это «я — остановка»."]]),L(LN,"Go straight, then turn left. Here is a map.","Идите прямо, потом поверните налево. Вот карта."),Qn(NK,"(Проверь себя)","Что значит «turn left»?",[["Повернуть налево",1,"Left — налево."],["Повернуть направо",0,"Right — направо."],["Идти прямо",0,"Straight — прямо."]]),give("Карта"),done('a')]},
+b:()=>{if(Q.b)return[L(FN,"Mind the step!","Осторожно, ступенька!")];if(!has("Карта"))return[L(FN,"No map? Ask the florist how to find me.","Без карты не найдёшь остановку. Спроси продавщицу цветов.")];const m=need(FN,["Ticket"]);if(m)return m;
+return[L(FN,"Where to?","Куда едем?"),Qn(NK,"(Купи билет)","Как попросить билет до Гулл-Пойнта?",[["One ticket to Gull Point, please.",1,"One ticket to… — стандартная фраза."],["I want ticket Gull Point.",0,"Не хватает слов."],["Gull Point ticket me.",0,"Неверный порядок слов."]]),L(FN,"Four coins. Hop on!","Четыре монеты. Садитесь!"),give("Билет на автобус"),done('b')]}}},
+{t:"Глава 3 · Гулл-Пойнт · вечер",ex:"TRAIL",st:[9,8],g:'#8fbf6a',g2:'#76a85a',p:'#e0c08c',p2:'#c9a672',rf:'#8a5ab0',wc:'#3a78b8',ti:'rgba(255,120,60,.20)',pc:'#ffe6a8',gl:1,bm:1,sm:[[4,2]],
+m:["#########SS#########","#................X.#","#.HHHH..pp.......X.#","#.HHHH..pp.......X.#","#.......pp.........#","#..L....pp....L..f.#","#.pppppppppppppppp.#","#.pppppppppppppppp.#","#...b...pp.........#","#DDDDDDDDDDDDDDDDDD#","wwwYwwwwwwwwwwYwwwww","wwwwwwwwwwwwwwwwwwww","wwwwwwwwwwwwwwwwwwww"],
+sg:[[2,2,4,"POST"]],gm:{a:["Past Simple: правильные глаголы (-ed)","travel → travelled, live → lived. Маркер прошлого — yesterday. Because + предложение («потому что»); because of + существительное."],b:["Past Simple: arrive → arrived","She arrived here in the autumn. Для прошлого берём форму arrived — не arrive и не arriving."]},
+c:[[1,1,"Yesterday","вчера","северо-западный угол"],[18,8,"Remember","помнить","восточный край, у воды"],[12,4,"Because","потому что","справа от почты"],[1,8,"Arrive","прибывать","западный край, у пристани"],[6,1,"Decide","решать","на севере, за почтой"]],
+n:{a:{x:3,y:4,n:MG,s:'#f2c9a0',h:'#cfcfcf',t:'#7a4ab0',b:'#444',ap:'#e8d6b0'},b:{x:17,y:4,n:AR,s:'#e0b48a',h:'#fff',t:'#3b4c6b',b:'#2a2a2a',c:'#d6b24a'}},
+i:[L(NR,"Gull Point. Evening.","Гулл-Пойнт. Вечер. Маяк на скале — точь-в-точь как на рисунке в дневнике."),L(NK,"The lighthouse… from Granny’s drawing!","Маяк… с бабушкиного рисунка!")],
+o:()=>has("Последняя страница")?"Дорога к маяку открыта — иди к арке на севере":has("Ключ от маяка")?"Найди Remember и поговори со Старым Артуром (у маяка)":"Найди Yesterday и Because, поговори с Мэгги на почте (слева)",
+ep:[L(AI,"Dear Nika, words are bridges. You crossed them all.","«Дорогая Ника, слова — это мосты. Ты прошла по всем»."),L(AI,"Now write your own page.","«А теперь напиши свою страницу»."),L(NK,"My name is Nika. And I’m just beginning.","Меня зовут Ника. И я только начинаю."),L(BS,"Meow!","Бисквит согласен.")],
+s:{a:()=>{if(Q.a)return[L(MG,"Good luck, dear!","Удачи, милая!")];const m=need(MG,["Yesterday","Because"]);if(m)return m;
+return[L(MG,"A traveller! Where did you come from?","Путешественница! Откуда ты?"),Qn(NK,"(Расскажи, как добралась)","Выбери Past Simple",[["Yesterday I travelled by bus.",1,"Travelled — Past Simple."],["Yesterday I travel by bus.",0,"Для прошлого нужно travelled."],["Yesterday I travelling by bus.",0,"Нет вспомогательного глагола."]]),L(MG,"And why did you come to Gull Point?","А почему ты приехала в Гулл-Пойнт?"),Qn(NK,"I came here …","Продолжи фразу",[["because my grandmother lived here.",1,"Because — «потому что»."],["because of my grandmother lived.",0,"После because of — существительное."],["because my grandmother live here.",0,"Нужна форма lived."]]),L(MG,"Aida! She left a key for her family. Here it is, Nika.","Аида! Она оставила ключ для своей семьи. Вот он, Ника."),give("Ключ от маяка"),done('a')]},
+b:()=>{if(Q.b)return[L(AR,"Mind the stairs.","Осторожно, лестница.")];if(!has("Ключ от маяка"))return[L(AR,"The lighthouse is locked. Maggie keeps the key.","Маяк заперт. Ключ у Мэгги на почте.")];const m=need(AR,["Remember"]);if(m)return m;
+return[L(AR,"Aida’s key! I remember her well.","Ключ Аиды! Я хорошо её помню."),Qn(AR,"She ___ here in the autumn.","Выбери форму",[["arrived",1,"Arrive — arrived."],["arrive",0,"Нужно прошедшее время."],["arriving",0,"Нужна личная форма глагола."]]),L(AR,"She knew one word: “Hello”. She learned a new word every day, because words made friends.","Она знала одно слово: «Hello». Каждый день она учила новое, потому что слова приводили друзей."),take("Ключ от маяка"),give("Последняя страница"),done('b')]}}}
+];
+const done=k=>()=>{Q[k]=1;const g=lv.gm&&lv.gm[k];if(g&&!book.g.some(x=>x.t==g[0]))book.g.push({t:g[0],x:g[1],l:LI});ui()};
+const has=k=>bag.includes(k);
+function chip(t,it){const s=document.createElement('span');s.className='w'+(it?' it':'');s.textContent=t;$('words').append(s)}
+const give=k=>()=>{bag.push(k);chip('🎒 '+k,1);if(k=="Билет на паром"||k=="Билет на автобус"||k=="Последняя страница")gate=true;ui()};
+const take=k=>()=>{bag.splice(bag.indexOf(k),1);[...$('words').children].forEach(e=>{if(e.textContent=='🎒 '+k)e.remove()});ui()};
+function need(n,w){const m=w.filter(x=>!ws.includes(x));if(!m.length)return 0;return[L(n,"I can’t understand you yet…","Не хватает слов: "+m.join(', ')+". Ищи записки: "+m.map(x=>x+" — "+crys.find(c=>c.e==x).h).join('; ')+".")]}
+function loadLevel(i){from=LI;LI=i;lv=LV[i];M=lv.m;crys=lv.c.map(([x,y,e,r,h])=>({x,y,e,r,h,got:0}));NPC={};['a','b'].forEach(k=>{const n=lv.n[k];NPC[k]={...n,tx:n.x,ty:n.y,hx:n.x,hy:n.y,p:0,d:'d',wk:0,wt:800+Math.random()*2000}});Q={a:0,b:0};got=0;gate=false;ws=[];bag=[];P.x=P.tx=lv.st[0];P.y=P.ty=lv.st[1];P.p=0;P.d='u';tp=[P.x,P.y+1];CT.x=P.x*T;CT.y=(P.y+1)*T;$('words').innerHTML='';$('sub').textContent=lv.t;scene='map';mt=from<0?1:0;ui()}
+function ui(){$('n').textContent=got;$('cf').style.width=conf+'%';$('obj').textContent=lv.o()}
+function addConf(n){conf=Math.min(100,conf+n);ui()}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+$('sp').onclick=()=>cur&&say(cur.en);
+function run(steps,done){q=steps.slice();fin=done;busy=true;next()}
+function next(){
+if(cur&&!cur.o&&$('en').textContent!=cur.en){clearInterval(ty);$('en').textContent=cur.en;return}
+const s=q.shift();clearInterval(ty);
+if(!s){busy=false;cur=null;$('dlg').hidden=true;const f=fin;fin=null;if(f)f();return}
+if(typeof s=='function'){s();return next()}
+cur=s;$('dlg').hidden=false;$('who').textContent=s.w;$('ru').textContent=s.ru||'';$('en').textContent='';let i=0;ty=setInterval(()=>{$('en').textContent=s.en.slice(0,++i);if(i>=s.en.length)clearInterval(ty)},18);
+const ch=$('ch');ch.innerHTML='';
+if(s.o){s.o.forEach(([t,ok,why],i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+t;b.onclick=()=>pick(b,ok,why);ch.append(b)})}
+else{const b=document.createElement('button');b.textContent='Далее ▸';b.onclick=next;ch.append(b);b.focus({preventScroll:true})}}
+function pick(b,ok,why){
+if(ok){[...$('ch').children].forEach(x=>x.disabled=true);b.classList.add('ok');$('ru').textContent='✓ Верно! '+(why||'');const pt=b.textContent.replace(/^\d+\. /,'');if(!/[а-я]/i.test(pt)&&!book.p.some(x=>x.t==pt))book.p.push({t:pt,r:why,l:LI});addConf(8);setTimeout(next,900)}
+else{b.classList.add('bad');b.disabled=true;mist++;$('ru').textContent=why||'Не то. Попробуй ещё раз.'}}
+function talk(id){const n=NPC[id];n.d=OP[P.d];run(lv.s[id]())}
+function pickCrystal(c){c.got=1;got++;tot++;book.w.push({e:c.e,r:c.r,l:LI});ws.push(c.e);addConf(4);chip(c.e+' — '+c.r);ui();run([L("📜 Новая записка",c.e,c.r+" · нажми 🔊, чтобы послушать")]);say(c.e)}
+function npcAt(x,y){return Object.values(NPC).find(n=>(n.x==x&&n.y==y)||(n.tx==x&&n.ty==y))}
+function free(x,y,me){if(x<0||y<0||x>=W||y>=H)return false;const t=M[y][x];if(t=='S')return !me&&gate;if(SOL.includes(t))return false;
+if(me&&((P.x==x&&P.y==y)||(P.tx==x&&P.ty==y)))return false;
+return !Object.values(NPC).some(n=>n!==me&&((n.x==x&&n.y==y)||(n.tx==x&&n.ty==y)))}
+function act(){if(ended||vOpen)return;
+if(scene=='map'){if(mt>=1){scene='play';run(lv.i)}return}
+if(busy){if(cur&&!cur.o)next();return}
+const[dx,dy]=D[P.d],x=P.x+dx,y=P.y+dy,n=npcAt(x,y);
+if(n)return talk(Object.keys(NPC).find(k=>NPC[k]==n));
+if(M[y]&&M[y][x]=='S'&&!gate)run([L(NR,"…","Путь закрыт. Нужен билет — смотри цель над картой.")])}
+function finish(){if(LI<2)return loadLevel(LI+1);run(lv.ep,()=>{ended=true;$('end').hidden=false;$('endt').textContent=`Дневник заполнен. Найдено записок: ${tot}. Уверенность: ${conf}%. Ошибок в ответах: ${mist}. Продолжение: «Эдинбург» (B2).`})}
+function tryMove(){if(held&&!busy&&!ended&&!vOpen){P.d=held;const[dx,dy]=D[held];if(free(P.x+dx,P.y+dy)){P.tx=P.x+dx;P.ty=P.y+dy;P.p=.001;return 1}}return 0}
+function step(dt){tm+=dt;
+if(scene=='map'){mt=Math.min(1,mt+dt/2200);return}
+if(P.p>0){P.p+=dt/150;P.wk+=dt/70;if(P.p>=1){P.p=0;tp=[P.x,P.y];P.x=P.tx;P.y=P.ty;
+const c=crys.find(c=>!c.got&&c.x==P.x&&c.y==P.y);if(c)pickCrystal(c);
+if(M[P.y][P.x]=='S'){finish();return}tryMove()}}else tryMove();
+const gx=tp[0]*T,gy=tp[1]*T,dx=gx-CT.x,dy=gy-CT.y,ds=Math.hypot(dx,dy);
+if(ds>2){const v=Math.min(ds,dt*.12);CT.x+=dx/ds*v;CT.y+=dy/ds*v;CT.mv=1;CT.wk+=dt/60;if(Math.abs(dx)>Math.abs(dy))CT.d=dx>0?'r':'l'}else CT.mv=0;
+Object.values(NPC).forEach(n=>{
+if(n.p>0){n.p+=dt/320;n.wk+=dt/110;if(n.p>=1){n.p=0;n.x=n.tx;n.y=n.ty}}
+else if(!busy){n.wt-=dt;if(n.wt<=0){n.wt=1500+Math.random()*3000;const k='udlr'[Math.random()*4|0],[ax,ay]=D[k],nx=n.x+ax,ny=n.y+ay;n.d=k;if(Math.abs(nx-n.hx)<=1&&Math.abs(ny-n.hy)<=1&&free(nx,ny,n)){n.tx=nx;n.ty=ny;n.p=.001}}}})}
+function tile(c,r){const x=c*T,y=r*T,t=M[r][c],h=(c*73+r*151)%11,R=(a,b,w,k,f)=>{X.fillStyle=f;X.fillRect(x+a,y+b,w,k)},A=(a,b,s,f)=>{X.fillStyle=f;X.beginPath();X.arc(x+a,y+b,s,0,7);X.fill()};
+const gr=()=>{R(0,0,T,T,lv.g);if(h%4==0){R(8,10,2,5,lv.g2);R(20,20,2,5,lv.g2)}if(h==3||h==8)[[6,8],[20,22],[24,10]].forEach(([a,b],i)=>R(a,b,4,4,['#f4d03f','#ee7aa0','#fff'][(h+i)%3]))};
+const tree=()=>{R(13,18,6,12,'#5b3a1e');A(16,13,12,'#2f8f46');A(12,9,5,'#46ad5c')};
+if(t=='p'){R(0,0,T,T,lv.p);R(6,8,4,3,lv.p2);R(20,21,4,3,lv.p2)}
+else if(t=='w'||t=='Y'){R(0,0,T,T,lv.wc);R(4+Math.sin(tm/500+c)*4,9,10,2,'rgba(255,255,255,.4)');R(16+Math.sin(tm/420+r)*4,21,9,2,'rgba(255,255,255,.3)');
+if(t=='Y'){const b=Math.sin(tm/500+c)*1.5;R(3,16+b,26,6,'#8a5a33');R(5,22+b,22,3,'#6b4423');R(15,3+b,2,14,'#5b3a1e');X.fillStyle='#fffdf8';X.beginPath();X.moveTo(x+17,y+4+b);X.lineTo(x+28,y+15+b);X.lineTo(x+17,y+15+b);X.fill()}}
+else if(t=='D'){R(0,0,T,T,'#b98a55');R(0,10,T,1,'#8a5f33');R(0,21,T,1,'#8a5f33');R(6,0,1,T,'rgba(0,0,0,.08)')}
+else if(t=='H'){const top=M[r-1][c]!='H';R(0,0,T,T,top?lv.rf:'#efe2c4');if(top){for(let i=0;i<T;i+=8)R(0,i,T,2,'rgba(0,0,0,.18)')}else if(M[r][c-1]=='H'&&M[r][c-2]!='H'){R(6,6,20,26,'#6b4423');A(23,20,2,'#f5c518')}else{R(8,8,16,12,'#8cc4f2');R(15,8,2,12,'#6b4423')}}
+else{gr();
+if(t=='#'||t=='T')tree();
+else if(t=='F'){R(0,14,T,3,'#b88a52');R(4,8,4,18,'#c9985c');R(24,8,4,18,'#c9985c')}
+else if(t=='L'){R(14,8,4,20,'#33323d');A(16,8,9,'rgba(255,230,120,.35)');A(16,8,4,'#ffe27a')}
+else if(t=='b'){R(4,10,24,4,'#a06a3c');R(4,16,24,5,'#8a5a33');R(6,21,3,6,'#5b3a1e');R(23,21,3,6,'#5b3a1e')}
+else if(t=='o'){R(0,0,T,T,lv.p);A(16,16,14,'#9a9aa8');A(16,16,10,'#4b9be0');R(15,6+Math.sin(tm/150)*2,2,10,'#d6efff');A(16,6,2,'#fff')}
+else if(t=='K'){R(2,8,28,20,'#a9743d');R(2,14,28,2,'#7b5128');for(let i=0;i<3;i++)A(8+i*8,12,3,['#e8483f','#f5c518','#7ac143'][(h+i)%3]);R(0,0,T,8,c%2?'#e8483f':'#fff')}
+else if(t=='f'){R(2,12,28,16,'#7a5230');for(let i=0;i<5;i++)A(5+i*6,16+(i%2)*6,3,['#e8483f','#f5c518','#ee7aa0','#fff','#b57bee'][(i+h)%5])}
+else if(t=='X'){R(8,0,16,T,'#f4f1ea');R(8,9,16,7,'#d63b3b');R(8,23,16,7,'#d63b3b');if(M[r-1][c]!='X'){R(6,0,20,3,'#444');R(10,3,12,5,'#ffe27a')}}}}
+function ppl(x,y,d,wk,mv,k){const w=mv?Math.sin(wk):0,bob=mv?-Math.abs(w)*1.6:Math.sin(tm/450)*.7,s=(a,b,c,e,f)=>{X.fillStyle=f;X.fillRect(Math.round(x+a),Math.round(y+b),c,e)},sd=d=='l'||d=='r',fr=d=='r'?1:0;
+X.fillStyle='rgba(0,0,0,.22)';X.beginPath();X.ellipse(x+16,y+29,9,3.5,0,0,7);X.fill();
+if(sd){s(11+w*3,21,5,8,k.b);s(16-w*3,21,5,8,k.b);s(11+w*3,27,5,2,'#3b2a20');s(16-w*3,27,5,2,'#3b2a20');if(k.bp)s(fr?6:22,14+bob,4,8,k.bp)}
+else{s(10,21,5,8+w*2,k.b);s(17,21,5,8-w*2,k.b);s(10,27+w*2,5,2,'#3b2a20');s(17,27-w*2,5,2,'#3b2a20')}
+s(9,12+bob,14,10,k.t);if(d=='u'&&k.bp)s(10,13+bob,12,9,k.bp);if(k.ap&&!sd&&d!='u')s(11,15+bob,10,8,k.ap);
+if(sd){s(14+w*3,13+bob,4,9,k.t);s(14+w*3,21+bob,4,2,k.s)}else{s(6,13+bob+w*1.5,3,8,k.t);s(23,13+bob-w*1.5,3,8,k.t);s(6,21+bob+w*1.5,3,2,k.s);s(23,21+bob-w*1.5,3,2,k.s)}
+s(10,2+bob,12,11,k.s);
+if(d=='u')s(9,1+bob,14,12,k.h);else{s(9,1+bob,14,5,k.h);if(d=='d'){s(9,1+bob,2,9,k.h);s(21,1+bob,2,9,k.h);s(12,8+bob,2,2,'#222');s(18,8+bob,2,2,'#222')}else{s(fr?9:19,1+bob,4,10,k.h);s(fr?19:11,8+bob,2,2,'#222')}}
+if(k.c){s(8,bob,16,3,k.c);s(10,-3+bob,12,4,k.c)}}
+function catD(){const o=CT,w=o.mv?Math.sin(o.wk):0,fx=o.d=='l'?-1:1,x=o.x,y=o.y,b=o.mv?-Math.abs(w):0,sw=Math.sin(tm/220);
+X.fillStyle='rgba(0,0,0,.2)';X.beginPath();X.ellipse(x+16,y+29,8,3,0,0,7);X.fill();
+X.strokeStyle='#e08a3c';X.lineWidth=3;X.beginPath();X.moveTo(x+16-fx*7,y+22);X.quadraticCurveTo(x+16-fx*13,y+18+sw*4,x+16-fx*11,y+11+sw*3);X.stroke();
+X.fillStyle='#e08a3c';[[-5,w],[-1,-w],[3,w],[7,-w]].forEach(([a,l])=>X.fillRect(x+14+a*fx,y+25+(l>0?-1:0),3,5));
+X.beginPath();X.ellipse(x+16,y+22+b,8,5,0,0,7);X.fill();X.beginPath();X.arc(x+16+fx*8,y+18+b,5,0,7);X.fill();
+X.beginPath();X.moveTo(x+16+fx*5,y+14+b);X.lineTo(x+16+fx*6,y+10+b);X.lineTo(x+16+fx*9,y+14+b);X.fill();X.beginPath();X.moveTo(x+16+fx*9,y+14+b);X.lineTo(x+16+fx*11,y+11+b);X.lineTo(x+16+fx*12,y+16+b);X.fill();
+X.fillStyle='#222';X.fillRect(x+16+fx*9,y+17+b,2,2);X.fillStyle='#c46a22';X.fillRect(x+12,y+19+b,2,5);X.fillRect(x+17,y+19+b,2,5)}
+function mark(x,y){X.fillStyle='#f5c518';X.strokeStyle='#1d1b26';X.lineWidth=2;X.font='bold 18px sans-serif';X.textAlign='center';const o=Math.sin(tm/200)*2;X.strokeText('!',x+16,y-2+o);X.fillText('!',x+16,y-2+o)}
+function drawMap(){const e=mt*mt*(3-2*mt);X.fillStyle='#8fc7e8';X.fillRect(0,0,640,416);X.fillStyle='rgba(255,255,255,.3)';for(let i=0;i<14;i++)X.fillRect((i*83+tm*.01)%640,(i*61)%416,26,2);
+X.fillStyle='#ead9a8';X.strokeStyle='#b99b5c';X.lineWidth=3;X.beginPath();X.moveTo(40,390);X.bezierCurveTo(20,260,150,240,200,170);X.bezierCurveTo(260,80,420,30,600,50);X.lineTo(620,210);X.bezierCurveTo(560,310,420,350,300,390);X.closePath();X.fill();X.stroke();
+X.setLineDash([6,6]);X.strokeStyle='#8a5a33';X.lineWidth=2;X.beginPath();TW.forEach(([x,y],i)=>i?X.lineTo(x,y):X.moveTo(x,y));X.stroke();X.setLineDash([]);
+X.textAlign='center';TW.forEach(([x,y,n],i)=>{X.fillStyle=i<=LI?'#c2410c':'#9a8f78';X.beginPath();X.arc(x,y,9,0,7);X.fill();X.fillStyle='#1d1b26';X.font='bold 13px sans-serif';X.fillText(n,x,y+26)});
+const a=TW[Math.max(from,0)],b=TW[LI],mx=a[0]+(b[0]-a[0])*e,my=a[1]+(b[1]-a[1])*e;X.font='24px sans-serif';X.fillText('🧳',mx,my-12+(mt<1?Math.sin(tm/150)*3:0));
+X.fillStyle='rgba(31,29,40,.88)';X.fillRect(120,350,400,50);X.fillStyle='#fff';X.font='bold 15px sans-serif';X.fillText(lv.t,320,372);if(mt>=1&&tm%900<600){X.font='13px sans-serif';X.fillText('▶ нажми пробел / Enter / тап',320,391)}}
+function draw(){if(scene=='map')return drawMap();
+for(let r=0;r<H;r++)for(let c=0;c<W;c++)tile(c,r);
+for(let i=0;i<2;i++){X.fillStyle='rgba(0,0,0,.06)';X.beginPath();X.ellipse((tm*.01+i*330)%820-90,120+i*170,90,40,0,0,7);X.fill()}
+lv.sg.forEach(([c,r,w,s])=>{X.fillStyle='#fffdf8';X.fillRect(c*T+4,r*T+9,w*T-8,15);X.strokeStyle='#1d1b26';X.lineWidth=1;X.strokeRect(c*T+4.5,r*T+9.5,w*T-9,14);X.fillStyle='#1d1b26';X.font='bold 10px sans-serif';X.textAlign='center';X.fillText(s,c*T+w*T/2,r*T+20)});
+(lv.sm||[]).forEach(([c,r])=>{X.fillStyle='#6b4a3a';X.fillRect(c*T+20,r*T-3,6,9);for(let i=0;i<3;i++){const a=(tm/1800+i/3)%1;X.fillStyle=`rgba(235,235,240,${.55*(1-a)})`;X.beginPath();X.arc(c*T+23+Math.sin(a*6+i)*4,r*T-5-a*26,4+a*5,0,7);X.fill()}});
+const ax=9*T;X.fillStyle='#6b4423';X.fillRect(ax-2,6,6,T+4);X.fillRect(ax+2*T-4,6,6,T+4);X.fillRect(ax-2,2,2*T+6,8);X.fillStyle='#fffdf8';X.fillRect(ax+4,10,2*T-8,12);X.fillStyle='#1d1b26';X.font='bold 9px sans-serif';X.textAlign='center';X.fillText(lv.ex,ax+T,19);
+if(!gate){X.fillStyle='rgba(200,60,50,.9)';for(let i=0;i<4;i++)X.fillRect(ax+4+i*14,26,10,6)}
+else{const g=X.createRadialGradient(ax+T,T,2,ax+T,T,34);g.addColorStop(0,'rgba(255,240,150,.75)');g.addColorStop(1,'rgba(255,240,150,0)');X.fillStyle=g;X.fillRect(ax-8,0,2*T+16,T+10);X.fillStyle='#fff';X.font='bold 14px sans-serif';for(let i=0;i<2;i++)X.fillText('▲',ax+16+i*32,30-((tm/40+i*8)%16))}
+crys.forEach(c=>{if(c.got)return;const x=c.x*T,y=c.y*T+Math.sin(tm/250+c.x)*3;X.fillStyle='rgba(255,240,150,.4)';X.beginPath();X.arc(x+16,y+16,15,0,7);X.fill();X.save();X.translate(x+16,y+16);X.rotate(Math.sin(tm/400+c.x)*.2);X.fillStyle='#fffdf8';X.fillRect(-8,-10,16,20);X.strokeStyle='#b99b5c';X.lineWidth=1;X.strokeRect(-8,-10,16,20);X.fillStyle='#c2410c';X.fillRect(-5,-6,10,2);X.fillRect(-5,-1,10,2);X.fillRect(-5,4,6,2);X.restore()});
+const L2=[{y:P.y+(P.ty-P.y)*P.p,f:()=>ppl((P.x+(P.tx-P.x)*P.p)*T,(P.y+(P.ty-P.y)*P.p)*T,P.d,P.wk,P.p>0,PK)},{y:CT.y/T,f:catD},...Object.values(NPC).map(n=>({y:n.y+(n.ty-n.y)*n.p,f:()=>ppl((n.x+(n.tx-n.x)*n.p)*T,(n.y+(n.ty-n.y)*n.p)*T,n.d,n.wk,n.p>0,n)}))].sort((a,b)=>a.y-b.y);
+L2.forEach(o=>o.f());
+['a','b'].forEach(k=>{if(!Q[k])mark(NPC[k].x*T,NPC[k].y*T)});
+if(lv.bm){const bx=17*T+16,by=T+6,a=tm/1400,g=X.createRadialGradient(bx,by,4,bx,by,260);g.addColorStop(0,'rgba(255,240,150,.5)');g.addColorStop(1,'rgba(255,240,150,0)');X.fillStyle=g;X.beginPath();X.moveTo(bx,by);X.arc(bx,by,260,a-.18,a+.18);X.closePath();X.fill()}
+if(lv.gl)for(let i=0;i<3;i++){const gx=(tm*.04*(1+i*.3)+i*230)%720-40,gy=40+i*55+Math.sin(tm/600+i)*10,f=Math.sin(tm/120+i*2)*5;X.strokeStyle='#fff';X.lineWidth=2;X.beginPath();X.moveTo(gx-8,gy-f);X.lineTo(gx,gy);X.lineTo(gx+8,gy-f);X.stroke()}
+X.fillStyle=lv.pc;X.globalAlpha=.6;for(let i=0;i<14;i++)X.fillRect((i*97+tm*.015*(1+i%3))%640,(i*53+Math.sin(tm/900+i)*20+tm*.008*(1+i%2))%416,3,3);X.globalAlpha=1;
+X.fillStyle=lv.ti;X.fillRect(0,0,640,416);const g=X.createRadialGradient(320,208,160,320,208,380);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.3)');X.fillStyle=g;X.fillRect(0,0,640,416)}
+let last=0;function loop(t){const dt=Math.min(50,t-last);last=t;step(dt);draw();requestAnimationFrame(loop)}
+const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
+const dirOf=e=>KM[e.code]||({ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r','ц':'u','ы':'d','ф':'l','в':'r'})[e.key.length>1?e.key:e.key.toLowerCase()];
+addEventListener('keydown',e=>{const k=dirOf(e);
+if(scene=='map'&&(k||e.key==' '||e.key=='Enter')){e.preventDefault();if(!e.repeat)act();return}
+if(e.key=='b'||(e.key=='Escape'&&vOpen)){e.preventDefault();openBook(!vOpen);return}
+if(k){e.preventDefault();held=k;return}
+if(e.key==' '||e.key=='Enter'||e.key=='e'){e.preventDefault();act();return}
+if(busy&&cur&&cur.o&&'123'.includes(e.key)){const b=$('ch').children[+e.key-1];if(b&&!b.disabled)b.click()}});
+addEventListener('keyup',e=>{if(dirOf(e)==held)held=null});
+document.querySelectorAll('[data-d]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();held=b.dataset.d};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{if(held==b.dataset.d)held=null}});
+$('A').onpointerdown=e=>{e.preventDefault();act()};
+C.onpointerdown=()=>{if(scene=='map')act()};
+function renderBook(){const el=$('dl');el.innerHTML='';[...$('tabs').children].forEach(b=>b.style.fontWeight=b.dataset.t==tab?'700':'400');const items=book[tab];
+if(!items.length){el.textContent={w:'Пока нет слов — собирайте записки 📜.',g:'Правила появятся, когда вы поможете жителям.',p:'Верные ответы из диалогов попадут сюда.'}[tab];return}
+for(let l=0;l<3;l++){const a=items.filter(x=>x.l==l);if(!a.length)continue;const h=document.createElement('div');h.className='ch';h.textContent='Глава '+(l+1)+' · '+CHN[l];el.append(h);
+a.forEach(x=>{const d=document.createElement('div');d.className='e';
+if(tab=='g'){d.style.display='block';const b=document.createElement('b'),t=document.createElement('div');b.textContent=x.t;t.textContent=x.x;d.append(b,t)}
+else{const s=document.createElement('span'),r=document.createElement('span');s.textContent=tab=='w'?x.e:x.t;r.textContent=x.r||'';d.append(s,r);d.style.cursor='pointer';d.onclick=()=>say(s.textContent)}
+el.append(d)})}
+if(tab=='w'){const t=document.createElement('div');t.className='ch';t.textContent='Всего слов: '+items.length+' из 15 · нажми на слово, чтобы послушать';el.append(t)}}
+function openBook(o){if(o&&(busy||scene!='play'||ended))return;vOpen=o?1:0;held=null;$('dict').hidden=!o;if(o)renderBook()}
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;renderBook()}};$('bk').onclick=()=>openBook(!vOpen);$('dx').onclick=()=>openBook(0);
+setInterval(()=>{$('fh').hidden=document.hasFocus()},300);document.addEventListener('pointerdown',()=>window.focus());
+loadLevel(0);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
